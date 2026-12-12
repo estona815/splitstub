@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><title>SplitStub · Royalty recoupment lab</title>
+<style>
+*{box-sizing:border-box}body{background:#faf8f4;color:#131314;font:16px/1.4 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;margin:0;font-variant-numeric:tabular-nums}
+main{max-width:1280px;margin:auto;padding:0 4% 28px}header,.row,.field,.brand,.key{display:flex;align-items:center;justify-content:space-between;gap:12px}header{border-bottom:1.5px solid;padding:16px 0}.brand{font-size:26px;font-weight:800;letter-spacing:-1px}.disc{width:38px;height:38px;border-radius:50%;background:radial-gradient(circle,#111 0 6%,#cfff40 7% 26%,transparent 27%),repeating-radial-gradient(#121212 0 2px,#373737 2px 3px)}
+button,input,select{font:inherit;color:inherit}button,select,summary{cursor:pointer}button{border:0;background:none;padding:6px 2px;font-weight:600}button:hover,summary:hover{text-decoration:underline}button:focus-visible,select:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #5941bc;outline-offset:3px}
+header small{border-right:1px solid #bbb;padding-right:16px}header small:before{content:"";display:inline-block;width:8px;height:8px;border:1px solid;border-radius:100%;margin-right:6px;background:#d4ff55}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(36px,4.65vw,66px);letter-spacing:-.055em;line-height:1.06;margin:32px 0 9px}
+h2{font-size:clamp(24px,2.3vw,32px);letter-spacing:-.045em;line-height:1.12}p,small{color:#504f56}.intro{font-size:18px;margin-bottom:25px}
+.grid{display:grid;grid-template-columns:minmax(270px,29%) 1fr;gap:16px}.panel{background:white;border:1px solid #28272a;border-radius:12px;padding:23px;min-width:0}
+.field{font-size:15px;margin-top:13px}.money,select{background:#fff;border:1px solid #99979d;border-radius:6px;padding:7px 10px;min-width:0;display:flex;align-items:center;gap:4px}.money{width:128px;color:#555}.money input{width:100%;min-width:0;text-align:right;color:#141217;font-weight:550;border:none;padding:0;border-radius:1px}
+.money:focus-within{outline:3px solid #b6a1f5;border-color:#29272c}.money input:focus-visible{outline:none}.money:has([aria-invalid=true]){outline:2px solid #aa2539}select{width:100%;margin:15px 0;font-size:15px;padding:10px 8px}hr{border:0;border-top:1px solid #d3d0d4;margin:18px 0}h3{font-size:16px;letter-spacing:-.02em}
+.toggle{font-size:14px;display:flex;align-items:center;gap:8px;cursor:pointer}.toggle input{appearance:none;margin:0;width:39px;height:23px;border-radius:18px;background:#76757d;position:relative;cursor:pointer}.toggle input:checked{background:#16151a}.toggle input:after{position:absolute;content:"";background:white;border-radius:50%;top:3px;left:3px;width:17px;height:17px}.toggle input:checked:after{left:19px}
+.totals{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:21px 0 14px}.totals article+article{border-left:1px solid #ceccd1;padding-left:22px}
+.key{justify-content:start;font-size:16px;font-weight:650;gap:7px}.chip{display:inline-block;width:13px;height:13px;border-radius:3px}.p{background:#9963ec}.s{background:#23bea2}
+strong{display:block;font-size:clamp(26px,3.7vw,52px);letter-spacing:-.055em;line-height:1.15;overflow-wrap:anywhere}.totals p{font-size:14px;margin-top:4px}
+mark{display:inline-block;background:#d8fc58;padding:5px 12px;border-radius:16px;font-weight:650;font-size:14px}
+.chart{margin-top:12px}.pair{display:grid;align-items:center;grid-template-columns:42px 1fr;gap:13px;padding:9px 0;border-top:1px solid #e2dfe5;font-size:14px}
+.track{display:grid;grid-template-columns:108px 1fr;gap:5px;align-items:center}.track b{font-weight:550}.track b:before{content:"";display:inline-block;width:7px;height:7px;margin-right:5px;background:#9963ec;border-radius:2px}.track b:nth-child(3):before{background:#23bea2}.track i{height:13px;display:block;border-radius:0 3px 3px 0}.track div{border-left:1px solid #c8c5cf;background:repeating-linear-gradient(90deg,transparent 0 calc(25% - 1px),#ebe9ee calc(25% - 1px) 25%)}
+.explain{font-size:15px;color:#201f24;margin-top:7px}.check{display:grid;grid-template-columns:1fr 1.5fr 1.35fr;gap:22px;align-items:center;background:#ebe4fe;padding:23px;border-radius:12px;margin:16px 0}.check p{font-size:14px;margin-top:6px}.check .row{gap:8px}.check label{min-width:0;flex:1;font-size:14px}.check .money{width:100%;margin-top:4px;padding:9px 6px}
+.result{border-left:1px solid #aaa2be;padding-left:20px}.result h3{font-size:20px;line-height:1.15}details{border-top:1px solid #bfbebf;padding:14px 0}summary{font-weight:650}details p{font-size:15px;max-width:85ch;margin-top:10px}table{width:100%;border-collapse:collapse;font-size:14px;text-align:right;white-space:nowrap}th,td{padding:8px;border-bottom:1px solid #ddd}th:first-child,td:first-child{text-align:left}.scroll{overflow:auto}caption{text-align:left;padding:10px 0;font-weight:600}footer{font-size:13px;color:#5c5962;margin-top:10px}#warning{background:#ffebd9;color:#711e0b;padding:10px;margin-bottom:14px}#warning:empty{display:none}a{color:#533094}
+@media(max-width:980px){.panel{padding:17px}.check{grid-template-columns:1fr 1.5fr}.result{grid-column:1/-1;border-left:0;padding:0}.totals{gap:10px}.totals article+article{padding-left:12px}.row{flex-wrap:wrap}.key{font-size:14px}}
+@media(max-width:740px){.grid,.check{grid-template-columns:1fr}.grid{gap:10px}.check{padding:17px;gap:12px}.panel{padding:16px}.intro{font-size:16px;margin-bottom:16px}h1{margin-top:21px}.brand{font-size:21px;gap:6px}.disc{width:28px;height:28px}header{padding:12px 0}header small{padding-right:8px}.row{gap:8px}.totals p{font-size:13px}.field{margin-top:8px}.money input{font-size:16px}.track{grid-template-columns:108px 1fr;gap:6px;font-size:13px}.check .row{flex-wrap:nowrap}.check .money{gap:1px}.check .money input{text-align:left}.wide{display:none}.check label:focus-within{flex:1.6}hr{margin:12px 0}select{margin:10px 0}.key{align-items:baseline}.chip{flex:none}.pair{grid-template-columns:31px 1fr;gap:7px}}
+@media print{main{padding:0}.panel,.check{break-inside:avoid}*{print-color-adjust:exact}header button{display:none}}
+@media(max-width:420px){.panel{padding:13px}.check .row{display:grid;grid-template-columns:1fr}.check label{display:flex;align-items:center;justify-content:space-between}.check .money{width:142px}.check .money input{text-align:right}.totals{margin:13px 0}.key{font-size:13px}.explain{font-size:14px}.totals article+article{padding-left:8px}.track{grid-template-columns:100px 1fr}}
+@media(max-width:360px){.money{width:118px}.brand{font-size:18px}header small{display:none}}
+</style></head><body>
+<main>
+<header><div class="brand"><span class="disc"></span>SplitStub</div><div class="row"><small>Offline</small><button id="reset">↻ Reset</button></div></header>
+<h1>Same split. Different payouts.</h1>
+<p class="intro">Two artists share a track. A paid the studio bill. Does the whole track repay A, or only B’s share?</p>
+<p id="warning" role="alert"></p>
+<div class="grid">
+<section class="panel"><h2>The deal</h2>
+<select id="preset" aria-label="Example deal"><option>Studio bill</option><option>No costs to recover</option><option>Not enough revenue</option><option>One-cent test</option><option disabled>Custom deal</option></select>
+<label class="field">B’s share <span class="money"><input id="share" inputmode="numeric" maxlength="32">%</span></label>
+<label class="field">Cost paid by A <span class="money">$<input id="cost" inputmode="decimal" maxlength="32"></span></label>
+<hr><h3>Monthly net revenue <small>USD</small></h3>
+<div id="revenue"></div><button id="cent" style="color:#593697;font-size:14px;margin-top:10px;text-align:left">Same total, different months →</button></section>
+<section class="panel"><div class="row"><h2>B’s payouts</h2><label class="toggle">Cumulative<input type="checkbox" id="cumulative" role="switch"></label></div>
+<div id="results" aria-live="polite"></div></section></div>
+<section class="check"><div><h2>Statement check</h2><p>Enter B’s monthly payouts. Leave unknowns blank.</p></div>
+<div class="row" id="statement"></div>
+<div class="result" id="verdict" aria-live="polite"></div></section>
+<details><summary>Trace each payment and remaining cost</summary><div class="scroll" tabindex="0" id="ledger"></div></details>
+<details><summary>Assumptions, sources and limits</summary>
+<p>Educational simulation for two fictional artists. Use made-up numbers only. No accounts, tracking or uploads. Refreshing restores the example. Your browser may remember typed values.</p>
+<p>Pool first pays A back from all net revenue, then splits the rest. B’s share first splits revenue, then transfers B’s earnings to A until the cost is covered. These allocate the cost differently. Neither rule is a recommendation or a finding about a real contract.</p>
+<p>USD only. Each amount is $0–$999,999.99, with up to two decimals. Shares are whole percentages. No taxes, interest, fees, negative adjustments or carry-in revenue. We round B’s cumulative entitlement to cents, half up, then subtract previous payouts. A gets the monthly remainder. Remaining cost reflects rounded cumulative recovery. Tiny differences may disappear at cent precision.</p>
+<p>See <a target="_blank" rel="noopener" href="https://support.distrokid.com/hc/en-us/categories/360001857274-Getting-Paid">DistroKid’s recoupment overview</a> and <a target="_blank" rel="noopener" href="https://sonictune.co/royalty-split-calculator">Sonic Tune’s split calculator</a> for examples of different payment orders. These simplified models do not reproduce a provider’s accounting. External links need internet access.</p>
+<p>Built for Global FinTech Innovation Challenge 2026. OpenAI Codex generated the implementation, verification, example data and writing under participant direction. An AI-generated design reference informed the layout. No third-party code or financial data is bundled.</p></details>
+<footer>SplitStub　/　Educational simulation · Fictional USD amounts · No financial advice</footer>
+</main>
+<script id="engine">'use strict';
+// All amounts are cents. Carry fractional B entitlements across months.
+function simulate(share, cost, net) {
+  const valid = v => Number.isSafeInteger(v) && v>=0 && v<=99999999;
+  if(!valid(share)||share>100||!valid(cost)||!Array.isArray(net)||net.length!==3||!net.every(valid))
+    throw RangeError('Check the split and three amounts');
+  let gross=0, previous=[0,0];
+  return net.map(cash=>{
+    gross+=cash;
+    const owed=[Math.max(0,cost-gross),Math.max(0,cost-Math.floor((share*gross+50)/100))];
+    const amounts=[share*Math.max(0,gross-cost),Math.max(0,share*gross-100*cost)];
+    const models=amounts.map((units,j)=>{
+      const total=Math.floor((units+50)/100);
+      const b=total-previous[j];
+      previous[j]=total;
+      return {a:cash-b,b,total,remaining:owed[j]};
+    });
+    return {gross,models};
+  });
+}
+function match(rows,paid) {
+  const first=[0,1].map(j=>rows.findIndex((r,i)=>paid[i]!==null && paid[i]!==r.models[j].b));
+  const verdict=paid.every(x=>x===null)?'empty':first[0]<0?(first[1]<0?'both':'pool'):(first[1]<0?'share':'neither');
+  return {first,verdict};
+}
+if(typeof module!=='undefined')module.exports={simulate,match};
+</script>
+<script>'use strict';
+const $=id=>document.getElementById(id);
+const months=['January','February','March'], labels=['Pool first','B’s share first'];
+const money=c=>'$'+Math.floor(c/100).toLocaleString('en-US')+(c%100?'.'+String(c%100).padStart(2,'0'):'');
+const deals=[
+ ['50','100','80','60','100','0','20','50'],
+ ['50','0','80','60','100','40','30','50'],
+ ['40','300','80','60','100','0','0','0'],
+ ['50','0.01','0.01','0.01','0.01','0','0','0.01']
+];
+for(const [host,prefix,title] of [['revenue','r','net revenue'],['statement','b','payment to B']]){
+ $(host).innerHTML=months.map((m,i)=>'<label class="'+(host==='revenue'?'field':'')+'">'+(host==='revenue'?m:m.slice(0,3))+'<span class="money">$<input aria-label="'+m+' '+title+'" id="'+prefix+i+'" inputmode="decimal" maxlength="32" autocomplete="off"></span></label>').join('');
+}
+const fields=['share','cost','r0','r1','r2','b0','b1','b2'].map($);
+function parse(field,i){
+ const x=field.value.trim();
+ if(i>=5&&!x)return null;
+ if(i===0)return /^\d{1,3}$/.test(x)&&Number(x)<=100?Number(x):NaN;
+ if(!/^(?:\d{1,6}(?:\.\d{0,2})?|\.\d{1,2})$/.test(x))return NaN;
+ const [whole,part='']=x.split('.');
+ return Number(whole)*100+Number(part.padEnd(2,'0'));
+}
+function draw(){
+ const v=fields.map(parse);
+ fields.forEach((f,i)=>f.setAttribute('aria-invalid',Number.isNaN(v[i])?'true':'false'));
+ const bad=v.findIndex(Number.isNaN);
+ $('warning').textContent=bad<0?'':bad===0?'Enter a whole percentage from 0 to 100.':'Enter USD from 0 to 999999.99 with up to two decimals. No commas or refunds.';
+ $('verdict').innerHTML='';$('ledger').innerHTML='';$('results').innerHTML='';
+ if(bad>=0&&bad<5){$('results').textContent='Correct the highlighted deal input to see payouts.';return}
+ const [share,cost]=v,net=v.slice(2,5),paid=v.slice(5),rows=simulate(share,cost,net);
+ const mode=$('cumulative').checked?'total':'b';
+ const gaps=rows.map(r=>r.models[0].total-r.models[1].total);
+ const start=gaps.findIndex(x=>x!==0), peak=Math.max(...gaps);
+ const maximum=Math.max(1,...rows.flatMap(r=>r.models.map(m=>m[mode])));
+ const notes=['A recovers the cost before anyone splits the rest.','A takes the cost out of B’s share alone.'];
+ const totals=rows[2].models.map((m,j)=>'<article><div class="key"><span class="chip '+(j?'s':'p')+'"></span>'+labels[j]+'</div><strong>'+money(m.total)+'</strong><p>'+notes[j]+'</p></article>').join('');
+ const bars=rows.map((r,i)=>'<div class="pair"><b>'+months[i].slice(0,3)+'</b><div class="track">'+r.models.map((m,j)=>'<b aria-label="'+labels[j]+' '+money(m[mode])+'">'+money(m[mode])+'</b><div><i class="'+(j?'s':'p')+'" style="width:'+100*m[mode]/maximum+'%"></i></div>').join('')+'</div></div>').join('');
+ const flag=start<0?'Same payouts through March':'First difference · '+months[start]+' · '+money(gaps[start]);
+ let why;
+ if(start<0)why=cost===0?'With no cost to recover, payment order makes no difference.':share===0||share===100?'At this share, the two rules pay B the same amount.':'These payments alone cannot distinguish the rules. Check the balances below.';
+ else {
+  const r=rows[start],rest=Math.max(0,r.gross-cost);
+  why='By the end of '+months[start]+', '+money(r.gross)+' has come in. Pool first leaves '+money(rest)+' to split. If B alone pays, B keeps '+money(r.models[1].total)+'. Peak cumulative gap: '+money(peak)+'.';
+ }
+ if(start>=0&&gaps[2]===0)why='Both rules finish at '+money(rows[2].models[0].total)+'. The payment month still differs. '+(mode==='b'?'Compare the monthly bars.':'Switch off Cumulative to see the monthly payments.')+' Peak gap: '+money(peak)+'.';
+ $('results').innerHTML='<div class="totals">'+totals+'</div><div class="row"><mark>'+flag+'</mark><small>'+(mode==='b'?'Monthly':'Cumulative')+' USD · totals above</small></div><div class="chart">'+bars+'</div><p class="explain">'+why+'</p>';
+ $('ledger').innerHTML=labels.map((label,j)=>'<table><caption>'+label+' · USD</caption><thead><tr><th>Month</th><th>Net</th><th>To A</th><th>To B</th><th>Cost left</th><th>B to date</th></tr></thead><tbody>'+rows.map((r,i)=>{const m=r.models[j];return '<tr><td>'+months[i]+'</td>'+[net[i],m.a,m.b,m.remaining,m.total].map(t=>'<td>'+money(t)+'</td>').join('')+'</tr>'}).join('')+'</tbody></table>').join('');
+ if(bad>=5){$('verdict').textContent='Check the highlighted statement amount.';return}
+ const {first,verdict}=match(rows,paid);
+ const title={empty:'No entries yet',both:'Both rules fit',pool:'Matches pool first',share:'Matches B’s share first',neither:'Neither rule fits'}[verdict];
+ const reason=first.map((i,j)=>i===-1?'':labels[j]+' first differs in '+months[i]+': expected '+money(rows[i].models[j].b)+', got '+money(paid[i])+'.').filter(Boolean).join(' ');
+ $('verdict').innerHTML='<h3>'+title+'</h3><p>'+(reason||(verdict==='empty'?'Add a monthly payment to test the two rules.':'The entered months do not identify a single payment rule.'))+'</p>';
+}
+function example(i){
+ $('preset').selectedIndex=i;
+ fields.forEach((field,k)=>field.value=deals[i][k]);
+ $('cumulative').checked=false;draw();
+}
+fields.forEach(f=>f.oninput=()=>{$('preset').selectedIndex=4;draw()});
+$('reset').onclick=()=>example(0);
+$('cent').onclick=()=>example(3);
+$('preset').onchange=()=>example($('preset').selectedIndex);
+$('cumulative').onchange=draw;
+example(0);
+</script></body></html>
