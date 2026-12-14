@@ -34,8 +34,8 @@ mark{display:inline-block;background:#d8fc58;padding:5px 12px;border-radius:16px
 <div class="grid">
 <section class="panel"><h2>The deal</h2>
 <select id="preset" aria-label="Example deal"><option>Studio bill</option><option>No costs to recover</option><option>Not enough revenue</option><option>One-cent test</option><option disabled>Custom deal</option></select>
-<label class="field">B’s share <span class="money"><input id="share" inputmode="numeric" maxlength="32">%</span></label>
-<label class="field">Cost paid by A <span class="money">$<input id="cost" inputmode="decimal" maxlength="32"></span></label>
+<label class="field">B’s share <span class="money"><input id="share" inputmode="numeric">%</span></label>
+<label class="field">Cost paid by A <span class="money">$<input id="cost" inputmode="decimal"></span></label>
 <hr><h3>Monthly net revenue <small>USD</small></h3>
 <div id="revenue"></div><button id="cent" style="color:#593697;font-size:14px;margin-top:10px;text-align:left">Same total, different months →</button></section>
 <section class="panel"><div class="row"><h2>B’s payouts</h2><label class="toggle">Cumulative<input type="checkbox" id="cumulative" role="switch"></label></div>
@@ -90,9 +90,13 @@ const deals=[
  ['50','0.01','0.01','0.01','0.01','0','0','0.01']
 ];
 for(const [host,prefix,title] of [['revenue','r','net revenue'],['statement','b','payment to B']]){
- $(host).innerHTML=months.map((m,i)=>'<label class="'+(host==='revenue'?'field':'')+'">'+(host==='revenue'?m:m.slice(0,3))+'<span class="money">$<input aria-label="'+m+' '+title+'" id="'+prefix+i+'" inputmode="decimal" maxlength="32" autocomplete="off"></span></label>').join('');
+ $(host).innerHTML=months.map((m,i)=>'<label class="'+(host==='revenue'?'field':'')+'">'+(host==='revenue'?m:m.slice(0,3))+'<span class="money">$<input aria-label="'+m+' '+title+'" id="'+prefix+i+'" inputmode="decimal" autocomplete="off"></span></label>').join('');
 }
 const fields=['share','cost','r0','r1','r2','b0','b1','b2'].map($);
+// Keep the complete entry for validation. Never cut off cents or digits.
+for (const field of document.querySelectorAll('input[inputmode]')) {
+ field.addEventListener('blur',()=>{field.value=field.value.trim()});
+}
 function parse(field,i){
  const x=field.value.trim();
  if(i>=5&&!x)return null;
@@ -129,7 +133,7 @@ function draw(){
  if(bad>=5){$('verdict').textContent='Check the highlighted statement amount.';return}
  const {first,verdict}=match(rows,paid);
  const title={empty:'No entries yet',both:'Both rules fit',pool:'Matches pool first',share:'Matches B’s share first',neither:'Neither rule fits'}[verdict];
- const reason=first.map((i,j)=>i===-1?'':labels[j]+' first differs in '+months[i]+': expected '+money(rows[i].models[j].b)+', got '+money(paid[i])+'.').filter(Boolean).join(' ');
+ const reason=first.map((i,j)=>i===-1?'':labels[j]+' differs in '+months[i]+': expected '+money(rows[i].models[j].b)+', got '+money(paid[i])+'.').filter(Boolean).join(' ');
  $('verdict').innerHTML='<h3>'+title+'</h3><p>'+(reason||(verdict==='empty'?'Add a monthly payment to test the two rules.':'The entered months do not identify a single payment rule.'))+'</p>';
 }
 function example(i){
