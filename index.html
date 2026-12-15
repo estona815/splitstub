@@ -25,15 +25,44 @@ mark{display:inline-block;background:#d8fc58;padding:5px 12px;border-radius:16px
 @media print{main{padding:0}.panel,.check{break-inside:avoid}*{print-color-adjust:exact}header button{display:none}}
 @media(max-width:420px){.panel{padding:13px}.check .row{display:grid;grid-template-columns:1fr}.check label{display:flex;align-items:center;justify-content:space-between}.check .money{width:142px}.check .money input{text-align:right}.totals{margin:13px 0}.key{font-size:13px}.explain{font-size:14px}.totals article+article{padding-left:8px}.track{grid-template-columns:100px 1fr}}
 @media(max-width:360px){.money{width:118px}.brand{font-size:18px}header small{display:none}}
-</style></head><body>
+/* Keep dollar amounts intact. Stack totals when their intrinsic widths cannot fit. */
+.totals{display:flex;flex-wrap:wrap}
+.totals article{flex:1 1 min-content}
+.totals strong,.track b{white-space:nowrap}
+.track{grid-template-columns:9em minmax(0,1fr)}
+.field .money{min-width:132px}
+.check .row{flex-wrap:wrap}
+.check label{min-width:120px}
+@media(max-width:520px){
+ .check .row{display:grid;grid-template-columns:1fr}
+ .check label{display:flex;align-items:center;justify-content:space-between}
+ .check .money{width:142px}
+ .check .money input{text-align:right}
+}
+#origin{margin:0 0 18px;padding:12px 16px;background:#eee9fa;border-radius:10px;font-size:15px}
+#origin p{margin:4px 0}
+#origin button{color:#502d85;text-decoration:underline}
+#sheet{display:none}
+@media print{
+ main{display:none}#sheet{display:block;font:10pt/1.32 Arial;color:black}
+ #sheet h1{font-size:20pt;margin:0 0 8pt}#sheet p{margin:5pt 0;color:black}
+ #sheet table{break-inside:avoid;font-size:9pt;margin:12pt 0}
+ #sheet caption{font-size:11pt;padding:0 0 4pt;text-align:left;font-weight:bold}
+ #sheet th,#sheet td{padding:4pt 2pt}
+}
+#paused:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:12px 16px;margin:12px 0;background:#ebe4fe;border-radius:12px}
+#paused small{flex:1 1 210px;font-size:14px}
+#resume{color:white;background:#372264;border-radius:8px;padding:11px 15px;font-weight:650}
+.later{border-top:1px solid #aaa2be;padding-top:9px;margin-top:10px;font-size:15px;line-height:1.42}.later b{font-size:15px}</style></head><body>
 <main>
 <header><div class="brand"><span class="disc"></span>SplitStub</div><div class="row"><small>Offline</small><button id="reset">↻ Reset</button></div></header>
+<aside id="paused" hidden><button id="resume" type="button">Return to my deal</button><small role="status">Your first custom deal is held in this tab. Returning discards example edits. Reset clears both.</small></aside>
 <h1>Same split. Different payouts.</h1>
 <p class="intro">Two artists share a track. A paid the studio bill. Does the whole track repay A, or only B’s share?</p>
 <p id="warning" role="alert"></p>
 <div class="grid">
 <section class="panel"><h2>The deal</h2>
-<select id="preset" aria-label="Example deal"><option>Studio bill</option><option>No costs to recover</option><option>Not enough revenue</option><option>One-cent test</option><option disabled>Custom deal</option></select>
+<select id="preset" aria-label="Example deal"><option>Studio bill</option><option>No costs to recover</option><option>Not enough revenue</option><option>One-cent test</option><option>March statement only</option><option disabled>Custom deal</option></select>
 <label class="field">B’s share <span class="money"><input id="share" inputmode="numeric">%</span></label>
 <label class="field">Cost paid by A <span class="money">$<input id="cost" inputmode="decimal"></span></label>
 <hr><h3>Monthly net revenue <small>USD</small></h3>
@@ -43,6 +72,7 @@ mark{display:inline-block;background:#d8fc58;padding:5px 12px;border-radius:16px
 <section class="check"><div><h2>Statement check</h2><p>Enter B’s monthly payouts. Leave unknowns blank.</p></div>
 <div class="row" id="statement"></div>
 <div class="result" id="verdict" aria-live="polite"></div></section>
+<aside id="origin"><b>Statement sources</b><p id="source" role="status"></p><button id="clear" type="button">Clear example payments</button></aside>
 <details><summary>Trace each payment and remaining cost</summary><div class="scroll" tabindex="0" id="ledger"></div></details>
 <details><summary>Assumptions, sources and limits</summary>
 <p>Educational simulation for two fictional artists. Use made-up numbers only. No accounts, tracking or uploads. Refreshing restores the example. Your browser may remember typed values.</p>
@@ -51,7 +81,7 @@ mark{display:inline-block;background:#d8fc58;padding:5px 12px;border-radius:16px
 <p>See <a target="_blank" rel="noopener" href="https://support.distrokid.com/hc/en-us/categories/360001857274-Getting-Paid">DistroKid’s recoupment overview</a> and <a target="_blank" rel="noopener" href="https://sonictune.co/royalty-split-calculator">Sonic Tune’s split calculator</a> for examples of different payment orders. These simplified models do not reproduce a provider’s accounting. External links need internet access.</p>
 <p>Built for Global FinTech Innovation Challenge 2026. OpenAI Codex generated the implementation, verification, example data and writing under participant direction. An AI-generated design reference informed the layout. No third-party code or financial data is bundled.</p></details>
 <footer>SplitStub　/　Educational simulation · Fictional USD amounts · No financial advice</footer>
-</main>
+</main><section id="sheet"></section>
 <script id="engine">'use strict';
 // All amounts are cents. Carry fractional B entitlements across months.
 function simulate(share, cost, net) {
@@ -87,7 +117,8 @@ const deals=[
  ['50','100','80','60','100','0','20','50'],
  ['50','0','80','60','100','40','30','50'],
  ['40','300','80','60','100','0','0','0'],
- ['50','0.01','0.01','0.01','0.01','0','0','0.01']
+ ['50','0.01','0.01','0.01','0.01','0','0','0.01'],
+ ['50','100','80','160','300','','','150']
 ];
 for(const [host,prefix,title] of [['revenue','r','net revenue'],['statement','b','payment to B']]){
  $(host).innerHTML=months.map((m,i)=>'<label class="'+(host==='revenue'?'field':'')+'">'+(host==='revenue'?m:m.slice(0,3))+'<span class="money">$<input aria-label="'+m+' '+title+'" id="'+prefix+i+'" inputmode="decimal" autocomplete="off"></span></label>').join('');
@@ -105,7 +136,18 @@ function parse(field,i){
  const [whole,part='']=x.split('.');
  return Number(whole)*100+Number(part.padEnd(2,'0'));
 }
+const edited=[false,false,false];
+let exampleCents=[null,null,null];
+function updateSource(i){
+ const amount=parse(fields[i+5],i+5);
+ if(amount===null)exampleCents[i]=null;
+ edited[i]=amount!==null && amount!==exampleCents[i];
+}
 function draw(){
+ const sources=fields.slice(5).map((f,i)=>months[i].slice(0,3)+' '+(!f.value.trim()?'unknown':edited[i]?'entered':'example'));
+ const examples=sources.some(t=>t.endsWith('example'));
+ $('source').textContent=sources.join(' · ')+(examples?' — Example payments stay fixed when the deal changes. Clear them to check only your entries.':'');
+ $('clear').hidden=!examples;
  const v=fields.map(parse);
  fields.forEach((f,i)=>f.setAttribute('aria-invalid',Number.isNaN(v[i])?'true':'false'));
  const bad=v.findIndex(Number.isNaN);
@@ -134,15 +176,80 @@ function draw(){
  const {first,verdict}=match(rows,paid);
  const title={empty:'No entries yet',both:'Both rules fit',pool:'Matches pool first',share:'Matches B’s share first',neither:'Neither rule fits'}[verdict];
  const reason=first.map((i,j)=>i===-1?'':labels[j]+' differs in '+months[i]+': expected '+money(rows[i].models[j].b)+', got '+money(paid[i])+'.').filter(Boolean).join(' ');
- $('verdict').innerHTML='<h3>'+title+'</h3><p>'+(reason||(verdict==='empty'?'Add a monthly payment to test the two rules.':'The entered months do not identify a single payment rule.'))+'</p>';
+ let guidance=reason,alternative='';
+ if(verdict==='both'||verdict==='empty'){
+  const i=rows.findIndex((row,k)=>paid[k]===null && row.models[0].b!==row.models[1].b);
+  if(i<0)guidance='Both schedules pay the same amounts all three months. Check the agreement for who covers costs.';
+  else {
+   const [pool,shareOnly]=rows[i].models;
+   guidance='Check '+months[i]+' next. B’s monthly payment would be '+money(pool.b)+' under pool first or '+money(shareOnly.b)+' under B’s share first. A different amount fits neither.';
+   const difference=k=>Math.abs(rows[k].models[0].b-rows[k].models[1].b);
+   let widest=i;
+   for(let k=i+1;k<rows.length;k++){
+    if(paid[k]===null && difference(k)>difference(widest))widest=k;
+   }
+   if(widest!==i){
+    const [a,b]=rows[widest].models;
+    alternative=' '+months[widest]+' has a wider gap ('+money(difference(widest))+' vs '+money(difference(i))+'). Pool first pays B '+money(a.b)+' and B’s share first pays '+money(b.b)+'.';
+   }
+  }
+ }
+ $('verdict').innerHTML='<h3>'+title+'</h3><p>'+guidance+'</p>'+(alternative?'<aside class="later"><b>Wider gap later</b><br>'+alternative+'</aside>':'');
 }
+$('clear').onclick=()=>{
+ fields.slice(5).forEach((f,i)=>{if(!edited[i]){f.value='';exampleCents[i]=null}});
+ custom=true;$('preset').selectedIndex=deals.length;draw();
+};
+window.addEventListener('beforeprint',()=>{
+ draw();
+ const sheet=$('sheet');
+ sheet.replaceChildren();
+ function line(tag,str){const e=document.createElement(tag);e.textContent=str;sheet.appendChild(e)}
+ line('h1','SplitStub / Payment review');
+ line('p','SplitStub 2 • Fictional figures in USD • Three monthly payments');
+ if($('warning').textContent){line('p','Review unavailable. '+$('warning').textContent);return}
+ const [share,cost,...values]=fields.map(parse);
+ line('p','B receives '+share+'% of the split. A paid '+money(cost)+' in costs.');
+ line('p','Payments to B — '+values.slice(3).map((v,i)=>months[i].slice(0,3)+' '+(v===null?'unknown':money(v)+(edited[i]?' (entered)':' (example)'))).join(' / '));
+ if(!$('clear').hidden)line('p','Example payments remain fixed when the deal changes.');
+ line('p',Array.from($('verdict').children,n=>n.textContent.trim()).join(' — '));
+ for(const table of $('ledger').children)sheet.appendChild(table.cloneNode(true));
+ line('p','Pool first repays A before the split. Under the other rule only B’s share covers the cost. Blank months are excluded from the comparison.');
+ line('p','Cumulative entitlements rounded half up to cents. No taxes, fees or refunds. This simulation cannot establish contractual terms.');
+});
+let held=null,custom=false;
+const trace=$('ledger').closest('details');
+function releaseDeal(){
+ held=null;
+ $('paused').hidden=true;
+}
+$('resume').onclick=()=>{
+ if(!held)return;
+ fields.forEach((field,i)=>field.value=held.values[i]);
+ exampleCents=held.seed.slice();
+ held.origin.forEach((v,i)=>edited[i]=v);
+ $('cumulative').checked=held.chart;
+ trace.open=held.trace;
+ releaseDeal();
+ custom=true;
+ $('preset').selectedIndex=deals.length;
+ draw();
+ $('preset').focus();
+};
 function example(i){
+ if(custom && !held){
+  held={values:fields.map(f=>f.value),origin:edited.slice(),seed:exampleCents.slice(),chart:$('cumulative').checked,trace:trace.open};
+  $('paused').hidden=false;
+ }
+ custom=false;
+ edited.fill(false);
  $('preset').selectedIndex=i;
  fields.forEach((field,k)=>field.value=deals[i][k]);
+ exampleCents=fields.map(parse).slice(5);
  $('cumulative').checked=false;draw();
 }
-fields.forEach(f=>f.oninput=()=>{$('preset').selectedIndex=4;draw()});
-$('reset').onclick=()=>example(0);
+fields.forEach((f,i)=>f.oninput=()=>{if(i>=5)updateSource(i-5);custom=true;$('preset').selectedIndex=deals.length;draw()});
+$('reset').onclick=()=>{releaseDeal();custom=false;trace.open=false;example(0)};
 $('cent').onclick=()=>example(3);
 $('preset').onchange=()=>example($('preset').selectedIndex);
 $('cumulative').onchange=draw;
