@@ -32,3 +32,13 @@ The app always matches exact cents. A separate sensitivity study asks what would
 Run python3 -B distance.py in this folder with Node.js available. On the original grid (10,342 incomplete statements), both approaches separated 1,235 cases under that bound. On a separate grid (2,727), the counts were 1,060 and 1,127. The widest gap occurred later in 136 of these 2,727 cases. Shares were 25, 40, 60 and 75 percent, costs 2, 50 and 9,999 cents, each monthly net 25, 99, 2,500 or 10,001 cents. The example above was selected for the largest increase starting from a one-cent difference on this second grid. It is deliberately extreme. No real statements were used.
 
 Test the example in offline Chrome with python3 -B wider_check.py using Playwright.
+
+## Sensitivity to the rounding period
+
+Run python3 -B rounding_check.py with Python 3.9+ and Node.js. No dependencies or accounts are needed. Allow a few seconds.
+
+Use the same 3,000 synthetic deals as verify.py. For each repayment rule, pay B the independently rounded monthly amount, then reveal each of seven nonempty subsets of months. The Python reference applies each payment to a running fractional debt before rounding. The app derives monthly amounts from changes in unrounded cumulative entitlement.
+
+Under cumulative rounding alone, 5,692 of the 42,000 observations fit just the generating rule, 34,260 fit both, 1,550 fit neither and 498 fit only the opposite rule. All 498 generate a warning. These are overlapping scenarios on a fixed grid, not data from artists. This check covers monthly versus cumulative half-up rounding only. It cannot resolve fees, alternate tie rules or reporting delays.
+
+The Rounding trap example was selected after the comparison to show the failure with equal monthly receipts. The original gallery and tables still use cumulative rounding.

@@ -8,6 +8,12 @@ Open index.html directly first. If the browser cannot open local files, extract 
 
 Choose **March statement only** in the deal menu. Both rules pay B $150 in March. Check February next. Type 20 in the February payment field, then replace it with 45. Select Reset to return to the original studio bill.
 
+## Can one cent change the answer?
+
+Choose **Rounding trap**. Each month brings in $1.01. The studio bill is one cent and B’s share is 50%. With only March’s $0.51 payment, the tables point to B’s share first. Yet pool first also fits when each month is rounded separately. Ask whether fractions carry over. Enter 0.50 for February to separate those explanations.
+
+The extra check looks for a competing rule when exactly one cumulative schedule fits. It keeps the original tables and requires exact cents. It does not resolve every mismatch or identify a real contract.
+
 ## What to show
 
 1. Two musicians split earnings equally. A paid the $100 studio bill. Does the song pay A back before the split, or does only B’s share cover it? On the same $240 revenue, B receives $70 or $20.

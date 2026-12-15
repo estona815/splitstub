@@ -17,6 +17,12 @@ Open index.html in the extracted folder. Choose **March statement only** from th
 3. Replace 20 with 45. Neither fits. The app shows the first mismatch for each rule. Ask for more context before drawing conclusions.
 4. Select One-cent test. Even identical totals can hide a difference in payment timing. Choose Return to my deal to restore the February contradiction and all the original input labels.
 
+## Can one cent change the answer?
+
+Choose **Rounding trap**. Each month brings in $1.01. The studio bill is one cent and B’s share is 50%. With only March’s $0.51 payment, the tables point to B’s share first. Yet pool first also fits when each month is rounded separately. Ask whether fractions carry over. Enter 0.50 for February to separate those explanations.
+
+The extra check looks for a competing rule when exactly one cumulative schedule fits. It keeps the original tables and requires exact cents. It does not resolve every mismatch or identify a real contract.
+
 ## What changed
 
 The first build for this event compared monthly statements and flagged contradictions. The revised prototype also separates example entries from typed values and blank months from zero. When both schedules remain possible, it recommends the earliest missing month with different predicted payments. If none exists, it points back to the agreement.

@@ -62,14 +62,14 @@ mark{display:inline-block;background:#d8fc58;padding:5px 12px;border-radius:16px
 <p id="warning" role="alert"></p>
 <div class="grid">
 <section class="panel"><h2>The deal</h2>
-<select id="preset" aria-label="Example deal"><option>Studio bill</option><option>No costs to recover</option><option>Not enough revenue</option><option>One-cent test</option><option>March statement only</option><option disabled>Custom deal</option></select>
+<select id="preset" aria-label="Example deal"><option>Studio bill</option><option>No costs to recover</option><option>Not enough revenue</option><option>One-cent test</option><option>March statement only</option><option>Rounding trap</option><option disabled>Custom deal</option></select>
 <label class="field">B’s share <span class="money"><input id="share" inputmode="numeric">%</span></label>
 <label class="field">Cost paid by A <span class="money">$<input id="cost" inputmode="decimal"></span></label>
 <hr><h3>Monthly net revenue <small>USD</small></h3>
 <div id="revenue"></div><button id="cent" style="color:#593697;font-size:14px;margin-top:10px;text-align:left">Same total, different months →</button></section>
 <section class="panel"><div class="row"><h2>B’s payouts</h2><label class="toggle">Cumulative<input type="checkbox" id="cumulative" role="switch"></label></div>
 <div id="results" aria-live="polite"></div></section></div>
-<section class="check"><div><h2>Statement check</h2><p>Enter B’s monthly payouts. Leave unknowns blank.</p></div>
+<section class="check"><div><h2>Statement check</h2><p>Enter B’s monthly payouts. Leave unknowns blank. Tables round cumulative payments to cents.</p></div>
 <div class="row" id="statement"></div>
 <div class="result" id="verdict" aria-live="polite"></div></section>
 <aside id="origin"><b>Statement sources</b><p id="source" role="status"></p><button id="clear" type="button">Clear example payments</button></aside>
@@ -88,7 +88,7 @@ function simulate(share, cost, net) {
   const valid = v => Number.isSafeInteger(v) && v>=0 && v<=99999999;
   if(!valid(share)||share>100||!valid(cost)||!Array.isArray(net)||net.length!==3||!net.every(valid))
     throw RangeError('Check the split and three amounts');
-  let gross=0, previous=[0,0];
+  let gross=0, previous=[0,0], priorUnits=[0,0];
   return net.map(cash=>{
     gross+=cash;
     const owed=[Math.max(0,cost-gross),Math.max(0,cost-Math.floor((share*gross+50)/100))];
@@ -99,8 +99,16 @@ function simulate(share, cost, net) {
       previous[j]=total;
       return {a:cash-b,b,total,remaining:owed[j]};
     });
-    return {gross,models};
+    // Only for sensitivity checks. Keep the displayed ledger on cumulative rounding.
+    const monthly=amounts.map((value,j)=>Math.floor((value-priorUnits[j]+50)/100));
+    priorUnits=amounts;
+    return {gross,models,monthly};
   });
+}
+function roundingConflict(rows,paid,verdict) {
+  if(verdict!=='pool' && verdict!=='share')return false;
+  const alternate=verdict==='pool'?1:0;
+  return rows.every((r,i)=>paid[i]===null || paid[i]===r.monthly[alternate]);
 }
 function match(rows,paid) {
   const first=[0,1].map(j=>rows.findIndex((r,i)=>paid[i]!==null && paid[i]!==r.models[j].b));
@@ -118,7 +126,8 @@ const deals=[
  ['50','0','80','60','100','40','30','50'],
  ['40','300','80','60','100','0','0','0'],
  ['50','0.01','0.01','0.01','0.01','0','0','0.01'],
- ['50','100','80','160','300','','','150']
+ ['50','100','80','160','300','','','150'],
+ ['50','0.01','1.01','1.01','1.01','','','0.51']
 ];
 for(const [host,prefix,title] of [['revenue','r','net revenue'],['statement','b','payment to B']]){
  $(host).innerHTML=months.map((m,i)=>'<label class="'+(host==='revenue'?'field':'')+'">'+(host==='revenue'?m:m.slice(0,3))+'<span class="money">$<input aria-label="'+m+' '+title+'" id="'+prefix+i+'" inputmode="decimal" autocomplete="off"></span></label>').join('');
@@ -174,6 +183,15 @@ function draw(){
  $('ledger').innerHTML=labels.map((label,j)=>'<table><caption>'+label+' · USD</caption><thead><tr><th>Month</th><th>Net</th><th>To A</th><th>To B</th><th>Cost left</th><th>B to date</th></tr></thead><tbody>'+rows.map((r,i)=>{const m=r.models[j];return '<tr><td>'+months[i]+'</td>'+[net[i],m.a,m.b,m.remaining,m.total].map(t=>'<td>'+money(t)+'</td>').join('')+'</tr>'}).join('')+'</tbody></table>').join('');
  if(bad>=5){$('verdict').textContent='Check the highlighted statement amount.';return}
  const {first,verdict}=match(rows,paid);
+ if(roundingConflict(rows,paid,verdict)){
+  const j=verdict==='pool'?0:1;
+  const k=rows.findIndex((r,i)=>paid[i]!==null && paid[i]!==r.models[1-j].b);
+  const h=document.createElement('h3'),p=document.createElement('p');
+  h.textContent='Check rounding before choosing a rule';
+  p.textContent='With cumulative rounding, only '+labels[j]+' fits. '+labels[1-j]+' also fits if each month is rounded separately. In '+months[k]+', that changes B’s payment from '+money(rows[k].models[1-j].b)+' to '+money(paid[k])+'. Ask how fractional cents carry over. The tables use cumulative rounding.';
+  $('verdict').append(h,p);
+  return;
+ }
  const title={empty:'No entries yet',both:'Both rules fit',pool:'Matches pool first',share:'Matches B’s share first',neither:'Neither rule fits'}[verdict];
  const reason=first.map((i,j)=>i===-1?'':labels[j]+' differs in '+months[i]+': expected '+money(rows[i].models[j].b)+', got '+money(paid[i])+'.').filter(Boolean).join(' ');
  let guidance=reason,alternative='';
