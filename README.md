@@ -4,6 +4,12 @@
 
 Open index.html directly first. If the browser cannot open local files, extract this folder, open a terminal here and run `python3 -B start.py` with Python 3.9 or later. Use the printed address on this computer if the browser does not open automatically. Press Control+C in that terminal when finished. Only index.html is served on a temporary loopback port. No packages or internet required. The optional server stays on your computer.
 
+## Does the first month above cost always work?
+
+Run `python3 -B threshold.py` from this directory with Python 3.9+. It uses the standard library. The shortcut requests the first missing month in which cumulative revenue exceeds the bill. Both methods separate 1,560 of 1,895 ambiguous whole-dollar records. On a separate cents grid the shortcut separates 379 of 2,922 ambiguous records. Comparing all allowed schedules finds 412.
+
+To replay the primary recommendations in the actual calculator, use `python3 -B threshold.py --browser` with Playwright, Chromium and WebKit installed. This opens the local HTML and excludes conditional alternatives. All records are synthetic. Multiple March amounts may come from one deal.
+
 ## Try the gallery example
 
 Choose **March statement only** in the deal menu. Both rules pay B $150 in March. Check February next. Type 20 in the February payment field, then replace it with 45. Select Reset to return to the original studio bill.
