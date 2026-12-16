@@ -62,12 +62,12 @@ mark{display:inline-block;background:#d8fc58;padding:5px 12px;border-radius:16px
 <p id="warning" role="alert"></p>
 <div class="grid">
 <section class="panel"><h2>The deal</h2>
-<select id="preset" aria-label="Example deal"><option>Studio bill</option><option>No costs to recover</option><option>Not enough revenue</option><option>One-cent test</option><option>March statement only</option><option>Rounding trap</option><option disabled>Custom deal</option></select>
-<label class="field">B’s share <span class="money"><input id="share" inputmode="numeric">%</span></label>
-<label class="field">Cost paid by A <span class="money">$<input id="cost" inputmode="decimal"></span></label>
+<select id="preset" autocomplete="off" aria-label="Example deal"><option>Studio bill</option><option>No costs to recover</option><option>Not enough revenue</option><option>One-cent test</option><option>March statement only</option><option>Rounding trap</option><option disabled>Custom deal</option></select>
+<label class="field">B’s share <span class="money"><input id="share" autocomplete="off" inputmode="numeric">%</span></label>
+<label class="field">Cost paid by A <span class="money">$<input id="cost" autocomplete="off" inputmode="decimal"></span></label>
 <hr><h3>Monthly net revenue <small>USD</small></h3>
 <div id="revenue"></div><button id="cent" style="color:#593697;font-size:14px;margin-top:10px;text-align:left">Same total, different months →</button></section>
-<section class="panel"><div class="row"><h2>B’s payouts</h2><label class="toggle">Cumulative<input type="checkbox" id="cumulative" role="switch"></label></div>
+<section class="panel"><div class="row"><h2>B’s payouts</h2><label class="toggle">Cumulative<input type="checkbox" id="cumulative" autocomplete="off" role="switch"></label></div>
 <div id="results" aria-live="polite"></div></section></div>
 <section class="check"><div><h2>Statement check</h2><p>Enter B’s monthly payouts. Leave unknowns blank. Tables round cumulative payments to cents.</p></div>
 <div class="row" id="statement"></div>

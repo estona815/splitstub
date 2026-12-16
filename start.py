@@ -8,7 +8,7 @@ def make_server():
     if path.is_symlink():
         raise ValueError('Expected a regular file')
     page = path.read_bytes()
-    if hashlib.sha256(page).hexdigest() != '306500b6ac89bd68d1496c2f3f414ebf40b4381073f1ae5c338fc003c8ed6847':
+    if hashlib.sha256(page).hexdigest() != '7e9290978f10e0d5124bfb339453849d909b742ff83f4fef5c57d09168b4ece7':
         raise ValueError('Use the original SplitStub index.html from the kit')
     class Demo(BaseHTTPRequestHandler):
         def log_message(self, *args):
