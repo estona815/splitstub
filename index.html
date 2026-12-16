@@ -150,15 +150,36 @@ function even(x) {
  const q=Math.floor(x/100),r=x%100;
  return q+Number(r>50 || (r===50 && q%2===1));
 }
-function candidates(rows,paid){
+// A rounding period and tie rule must hold across the entire payment history.
+function histories(rows,paid){
  return [0,1].map(j=>{
-  const policies=['cumulative half up','monthly half up','cumulative ties to even','monthly ties to even'];
-  return policies.filter((_,k)=>rows.every((row,i)=>{
-   if(paid[i]===null)return true;
-   const x=row.units[j],last=i?rows[i-1].units[j]:0;
-   return [row.models[j].b,row.monthly[j],even(x)-even(last),even(x-last)][k]===paid[i];
-  }));
+  const names=['cumulative half up','monthly half up','cumulative ties to even','monthly ties to even'];
+  return names.map((name,k)=>{
+   const path=rows.map((row,i)=>{
+    const x=row.units[j],last=i?rows[i-1].units[j]:0;
+    return [row.models[j].b,row.monthly[j],even(x)-even(last),even(x-last)][k];
+   });
+   return {name,path,evenTie:k>=2};
+  }).filter(h=>paid.every((v,i)=>v===null||h.path[i]===v));
  });
+}
+function candidates(rows,paid){
+ return histories(rows,paid).map(g=>g.map(h=>h.name));
+}
+// Intervene only when accounting for ties adds a possible future payment sequence.
+function tieRequest(rows,paid){
+ if(!paid.includes(null))return null;
+ const groups=histories(rows,paid);
+ if(!groups.every(g=>g.length))return null;
+ const added=groups.some(g=>g.some(h=>h.evenTie&&!g.some(p=>!p.evenTie&&p.path.every((x,i)=>x===h.path[i]))));
+ if(!added)return null;
+ for(const ids of [[0],[1],[2],[0,1],[0,2],[1,2],[0,1,2]]){
+  if(ids.some(i=>paid[i]!==null))continue;
+  const sets=groups.map(g=>[...new Set(g.map(h=>ids.map(i=>h.path[i]).join('/')))]);
+  const shared=sets[0].find(key=>sets[1].includes(key));
+  if(shared===undefined)return {ids,sets};
+  if(ids.length===paid.filter(x=>x===null).length)return {ids,shared};
+ }
 }
 // Warn only if tie handling adds a previously excluded repayment rule.
 function tieCheck(rows,paid){
@@ -253,6 +274,22 @@ function draw(){
  $('ledger').innerHTML=labels.map((label,j)=>'<table><caption>'+label+' · USD</caption><thead><tr><th>Month</th><th>Net</th><th>To A</th><th>To B</th><th>Cost left</th><th>B to date</th></tr></thead><tbody>'+rows.map((r,i)=>{const m=r.models[j];return '<tr><td>'+months[i]+'</td>'+[net[i],m.a,m.b,m.remaining,m.total].map(t=>'<td>'+money(t)+'</td>').join('')+'</tr>'}).join('')+'</tbody></table>').join('');
  if(bad>=5){$('verdict').textContent='Check the highlighted statement amount.';return}
  const {first,verdict}=match(rows,paid);
+ const request=tieRequest(rows,paid);
+ if(request){
+  const h=document.createElement('h3'),p=document.createElement('p'),detail=document.createElement('p');
+  const names=request.ids.map(i=>months[i]).join(' + ');
+  const show=key=>key.split('/').map(x=>money(Number(x))).join(' then ');
+  if(request.sets){
+   h.textContent='Request '+names;
+   p.textContent=request.sets.map((set,j)=>labels[j]+': '+set.map(show).join(' or ')+'.').join(' ');
+  }else{
+   h.textContent='Ask about rounding first';
+   p.textContent='Both rules can pay '+show(request.shared)+' for '+names+'. Even all missing statements could leave the rules tied.';
+  }
+  detail.textContent='Both rules still fit. The check allows half cents rounded up or to even, monthly or cumulatively. Each explanation keeps one policy across months. Tables use cumulative half up.';
+  $('verdict').append(h,p,detail);
+  return;
+ }
  const extraRules=tieCheck(rows,paid);
  if(extraRules){
   const title=document.createElement('h3'), summary=document.createElement('p');
