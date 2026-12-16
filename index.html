@@ -187,6 +187,20 @@ function updateSource(i){
  if(amount===null)exampleCents[i]=null;
  edited[i]=amount!==null && amount!==exampleCents[i];
 }
+// Retain a rounding convention only if it explains every known payment.
+function remainingQuestion(rows,paid){
+ const groups=[0,1].map(j=>[rows.map(r=>r.models[j].b),rows.map(r=>r.monthly[j])]
+  .filter(path=>paid.every((x,i)=>x===null||x===path[i])));
+ if(groups.some(g=>!g.length))return '';
+ for(let k=0;k<rows.length;k++){
+  if(paid[k]!==null)continue;
+  const [pool,share]=groups.map(g=>[...new Set(g.map(path=>path[k]))]);
+  if(pool.some(x=>share.includes(x)))continue;
+  const amounts=ns=>ns.map(money).join(' or ');
+  return ' Check '+months[k]+' next. With consistent rounding, pool first allows '+amounts(pool)+' and B’s share first allows '+amounts(share)+'.';
+ }
+ return paid.includes(null)?' No remaining month alone can separate the rules.':'';
+}
 function draw(){
  const sources=fields.slice(5).map((f,i)=>months[i].slice(0,3)+' '+(!f.value.trim()?'unknown':edited[i]?'entered':'example'));
  const examples=sources.some(t=>t.endsWith('example'));
@@ -226,6 +240,7 @@ function draw(){
   h.textContent='Monthly rounding can explain this payment';
   const who=monthlyFits.length===2?'Both rules fit':labels[j]+' fits';
   p.textContent=who+' if each month is rounded separately. Neither fits the cumulative tables. For '+labels[j]+' in '+months[k]+', monthly rounding gives '+money(paid[k])+' instead of '+money(rows[k].models[j].b)+'. Check whether fractional cents carry over.';
+  p.textContent+=remainingQuestion(rows,paid);
   $('verdict').append(h,p);
   return;
  }
@@ -235,6 +250,7 @@ function draw(){
   const h=document.createElement('h3'),p=document.createElement('p');
   h.textContent='Check rounding before choosing a rule';
   p.textContent='With cumulative rounding, only '+labels[j]+' fits. '+labels[1-j]+' also fits if each month is rounded separately. In '+months[k]+', that changes B’s payment from '+money(rows[k].models[1-j].b)+' to '+money(paid[k])+'. Ask how fractional cents carry over. The tables use cumulative rounding.';
+  p.textContent+=remainingQuestion(rows,paid);
   $('verdict').append(h,p);
   return;
  }
