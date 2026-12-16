@@ -8,7 +8,7 @@
 </style>
 <header><b>SplitStub / Evidence</b><a href="./index.html">Open calculator ↗</a></header>
 <h1>Which statement settles it?</h1>
-<p>Two artists share royalties. January paid B nothing. Can the next payment reveal who repaid the bill? Compare both rules with two ways of rounding to cents.</p>
+<p>Two artists share royalties. January paid B nothing. Can the next payment reveal who repaid the bill? The first experiment rounds half cents up, either monthly or cumulatively. <a href="#ties">Compare ties to even below.</a></p>
 <label for="pick">Synthetic example</label> <select id="pick"><option>Ask for March</option><option>Ask for February</option><option>Ask about rounding first</option><option selected>Ask for both months</option></select>
 <section><div id="sample"></div>
 <table><thead><tr><th>B’s pay in cents</th><th>Jan</th><th>Feb</th><th>Mar</th></tr></thead><tbody id="rows"></tbody></table>
@@ -24,7 +24,22 @@
 <p>For each deal the reference model starts with an unpaid bill. It subtracts repayments month by month using integer hundredths of a cent, then rounds half up. The calculator computes entitlements directly from cumulative revenue. We compare both payment tables under both rounding periods.</p>
 <p>Shares (%) 1, 20, 33, 40, 50, 67, 99. Bills (¢) 1, 2, 3, 99, 100. Each month independently earns 1, 2, 3, 5, 99, 100 or 101¢. Try all seven patterns with at least one missing statement. Keep cases where both cumulative rules fit observed payments and disagree in a missing month.</p>
 <p>For each rule, discard rounding periods inconsistent with any known payment. Find the first missing month where the two rules have no possible payment in common. If no single month works, test every remaining subset in order of size. A set works only when no pair of possible payout histories agrees on all requested months. Keep the rounding convention fixed within each history. Compare the chosen months with the calculator. The grid deliberately stresses tiny payments. Counts do not estimate real usage or establish a contract.</p>
-<p>Runs an embedded copy of <a href="https://github.com/estona815/splitstub/blob/39a3b59b48dbb0ec0e619909d35c559dec9cac5a/index.html">the tested calculator engine</a>. No live artist data. OpenAI Codex assisted with implementation, examples and testing.</p></details>
+<p>Runs an embedded copy of <a href="https://github.com/estona815/splitstub/blob/9522a741194a9af1f4d85e4361a77111cf3d112c/index.html">the tested calculator engine</a>. No live artist data. OpenAI Codex assisted with implementation, examples and testing.</p></details>
+</section>
+<section id="ties">
+<h2>What changes if half cents round to even?</h2>
+<p>Compare possible payments with and without the ties-to-even option. Each row shows the possible values for each month, not every combination of values.</p>
+<label for="scenario">Test case</label>
+<select id="scenario"><option>Which month should I ask for?</option><option>Can both rules pay zero?</option></select>
+<p id="facts"></p>
+<table><thead><tr><th>Possible payments to B (¢)</th><th>Feb</th><th>Mar</th></tr></thead><tbody id="options"></tbody></table>
+<p id="advice" role="status" style="background:#e1f1e8;padding:14px"></p>
+<button id="testTies">Run the half-cent check</button>
+<p id="comparison" role="status">A separate grid of 3,000 synthetic deals. Each test keeps one policy for the full history.</p>
+<details><summary>Which cases count?</summary>
+<p>Shares (%) 0, 1, 33, 50, 99, 100. Bills (¢) 0, 1, 100, 300. Each month earns 0, 1, 99, 100 or 101¢. Hide one or more statements. Count identical partial records once per deal, including the empty record. Records can come from either repayment rule or rounding convention.</p>
+<p>Compare half up with the broader set allowing ties to even, both monthly and cumulatively. Only compare requests when half up alone leaves both rules possible and can separate them. Search by fewest months, then calendar order. The independent ledger pays down the bill month by month. It checks the calculator’s new requests against all surviving payment sequences. These counts describe the grid only. Do not add them to the experiment above.</p>
+</details></section>
 <script id="engine">'use strict';
 // All amounts are cents. Carry fractional B entitlements across months.
 function simulate(share, cost, net) {
@@ -45,7 +60,7 @@ function simulate(share, cost, net) {
     // Only for sensitivity checks. Keep the displayed ledger on cumulative rounding.
     const monthly=amounts.map((value,j)=>Math.floor((value-priorUnits[j]+50)/100));
     priorUnits=amounts;
-    return {gross,models,monthly};
+    return {gross,models,monthly,units:amounts};
   });
 }
 // Called when both cumulative schedules are consistent with the known payments.
@@ -87,6 +102,48 @@ function roundingConflict(rows,paid,verdict) {
   if(verdict!=='pool' && verdict!=='share')return false;
   const alternate=verdict==='pool'?1:0;
   return rows.every((r,i)=>paid[i]===null || paid[i]===r.monthly[alternate]);
+}
+// Tie the entire three-month record to one policy at a time.
+function even(x) {
+ const q=Math.floor(x/100),r=x%100;
+ return q+Number(r>50 || (r===50 && q%2===1));
+}
+// A rounding period and tie rule must hold across the entire payment history.
+function histories(rows,paid){
+ return [0,1].map(j=>{
+  const names=['cumulative half up','monthly half up','cumulative ties to even','monthly ties to even'];
+  return names.map((name,k)=>{
+   const path=rows.map((row,i)=>{
+    const x=row.units[j],last=i?rows[i-1].units[j]:0;
+    return [row.models[j].b,row.monthly[j],even(x)-even(last),even(x-last)][k];
+   });
+   return {name,path,evenTie:k>=2};
+  }).filter(h=>paid.every((v,i)=>v===null||h.path[i]===v));
+ });
+}
+function candidates(rows,paid){
+ return histories(rows,paid).map(g=>g.map(h=>h.name));
+}
+// Intervene only when accounting for ties adds a possible future payment sequence.
+function tieRequest(rows,paid){
+ if(!paid.includes(null))return null;
+ const groups=histories(rows,paid);
+ if(!groups.every(g=>g.length))return null;
+ const added=groups.some(g=>g.some(h=>h.evenTie&&!g.some(p=>!p.evenTie&&p.path.every((x,i)=>x===h.path[i]))));
+ if(!added)return null;
+ for(const ids of [[0],[1],[2],[0,1],[0,2],[1,2],[0,1,2]]){
+  if(ids.some(i=>paid[i]!==null))continue;
+  const sets=groups.map(g=>[...new Set(g.map(h=>ids.map(i=>h.path[i]).join('/')))]);
+  const shared=sets[0].find(key=>sets[1].includes(key));
+  if(shared===undefined)return {ids,sets};
+  if(ids.length===paid.filter(x=>x===null).length)return {ids,shared};
+ }
+}
+// Warn only if tie handling adds a previously excluded repayment rule.
+function tieCheck(rows,paid){
+ const groups=candidates(rows,paid);
+ if(!groups.some(g=>g.length && g.every(name=>name.endsWith('to even'))))return null;
+ return groups;
 }
 function match(rows,paid) {
   const first=[0,1].map(j=>rows.findIndex((r,i)=>paid[i]!==null && paid[i]!==r.models[j].b));
@@ -188,5 +245,74 @@ el('run').onclick=async()=>{
  report.textContent='Matched across '+deals.toLocaleString('en-US')+' synthetic deals and '+cases.toLocaleString('en-US')+' incomplete statements. In '+tied.toLocaleString('en-US')+' of the '+counts.unclear.toLocaleString('en-US')+' unresolved cases, both rules fit the known payments and give identical monthly-rounded payouts for all three months.';
  }catch(e){report.className='bad';report.textContent='Stopped. '+e.message}
  finally{el('run').disabled=false}
+};
+// Independent monthly debt model. At exact ties, test the parity of the lower cent.
+function pathsFor(s,c,n){
+ return [0,1].map(j=>{
+  let left=c*100, sum=0, last=0;
+  const carry=[],monthly=[];
+  const nearest=x=>Math.floor(x/100)+(x%100===50?Math.floor(x/100)%2:Number(x%100>50));
+  for(const cash of n){
+   const pot=cash*(j?s:100),paid=Math.min(left,pot);
+   left-=paid;
+   const gain=j?pot-paid:(pot-paid)/100*s;
+   sum+=gain;
+   carry.push(nearest(sum)-last);last=nearest(sum);monthly.push(nearest(gain));
+  }
+  return [...reference(s,c,n,j),carry,monthly];
+ });
+}
+const compatible=(seq,obs)=>seq.every((x,i)=>obs[i]===null||obs[i]===x);
+function compareExamples(){
+ const second=el('scenario').selectedIndex===1;
+ const [bill,net,obs]=second?[1,[0,1,1],[null,0,null]]:[100,[0,101,99],[0,null,null]];
+ el('facts').textContent='B owns 50%. Bill '+bill+'¢. Revenue '+net.join(' / ')+'¢. '+(second?'February':'January')+' paid zero.';
+ const groups=pathsFor(50,bill,net),table=el('options');
+ table.replaceChildren();
+ for(const count of [2,4])groups.forEach((items,j)=>{
+  const row=table.insertRow(),values=items.slice(0,count).filter(v=>compatible(v,obs));
+  row.insertCell().textContent=(j?'Share':'Pool')+(count===2?' · half up':' · either tie rule');
+  for(const i of [1,2])row.insertCell().textContent=[...new Set(values.map(v=>v[i]))].sort((a,b)=>a-b).join(' or ');
+ });
+ const request=tieRequest(simulate(50,bill,net),obs);
+ el('advice').textContent=request.sets?'Request '+request.ids.map(i=>months[i]).join(' + ')+'. Both rules can pay zero in February, but their March payments never overlap.':'Ask about rounding first. Both rules can pay zero for all three months.';
+}
+el('scenario').onchange=compareExamples;compareExamples();
+el('testTies').onclick=async()=>{
+ const btn=el('testTies'),out=el('comparison');
+ btn.disabled=true;out.textContent='Comparing payment histories…';
+ let deals=0,cases=0,changed=0,lost=0,moved=0,baseline=0;
+ try{
+ for(const s of [0,1,33,50,99,100])for(const c of [0,1,100,300]){
+  await new Promise(resolve=>setTimeout(resolve,0));
+  const cash=[0,1,99,100,101];
+  for(const x of cash)for(const y of cash)for(const z of cash){
+   const n=[x,y,z],S=pathsFor(s,c,n),rows=simulate(s,c,n),seen=new Set();
+   deals++;
+   for(const path of S.flat())for(let mask=0;mask<7;mask++){
+    const obs=path.map((v,i)=>mask&(1<<i)?v:null),key=JSON.stringify(obs);
+    if(seen.has(key))continue;
+    seen.add(key);cases++;
+    const filter=k=>S.map(g=>g.slice(0,k).filter(v=>compatible(v,obs)));
+    const a=filter(2),b=filter(4),req=tieRequest(rows,obs);
+    const added=b.every(g=>g.length)&&b.some((g,i)=>g.some(v=>!a[i].some(p=>p.join()===v.join())));
+    if(Boolean(req)!==added)throw Error('Policy check failed');
+    const first=a.every(g=>g.length)?independentGroup(a,obs):[];
+    if(first.length)baseline++;
+    if(!req)continue;
+    changed++;
+    const best=independentGroup(b,obs);
+    const project=g=>g.map(v=>req.ids.map(i=>v[i]).join('/'));
+    if(best.length){
+     if(!req.sets||best.join()!==req.ids.join()||b.some((g,i)=>[...new Set(project(g))].sort().join()!==req.sets[i].slice().sort().join()))throw Error('Request mismatch');
+    }else if(!b.every(g=>project(g).includes(req.shared)))throw Error('Missing shared history');
+    if(first.length&&!best.length)lost++;
+    else if(first.length&&first.join()!==best.join())moved++;
+   }
+  }
+ }
+ if(deals!==3000||cases!==24983)throw Error('Incomplete comparison');
+ out.textContent='Checked '+cases.toLocaleString('en-US')+' partial records. Half up alone could separate both remaining rules in '+baseline.toLocaleString('en-US')+' cases. Of those, '+moved+' need a different request and '+lost+' no longer guarantee an answer when ties to even are allowed.';
+ }catch(err){out.textContent='Stopped. '+err.message}finally{btn.disabled=false}
 };
 </script></html>
