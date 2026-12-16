@@ -105,6 +105,11 @@ function simulate(share, cost, net) {
     return {gross,models,monthly};
   });
 }
+function extraPayments(rows,paid,k){
+  const r=rows[k];
+  return [0,1].filter(j=>rows.every((row,i)=>paid[i]===null||paid[i]===row.monthly[j]) &&
+    r.models.every(m=>m.b!==r.monthly[j]));
+}
 function monthlyOnly(rows,paid) {
   if(match(rows,paid).verdict!=='neither')return [];
   return [0,1].filter(j=>rows.every((r,i)=>paid[i]===null || paid[i]===r.monthly[j]));
@@ -214,8 +219,14 @@ function draw(){
   const i=rows.findIndex((row,k)=>paid[k]===null && row.models[0].b!==row.models[1].b);
   if(i<0)guidance='Both schedules pay the same amounts all three months. Check the agreement for who covers costs.';
   else {
+   function roundingHint(k){
+    const extra=extraPayments(rows,paid,k);
+    if(!extra.length)return '';
+    const options=extra.map(j=>labels[j]+' also allows '+money(rows[k].monthly[j]));
+    return ' With separate monthly rounding, '+options.join(' and ')+'. Check how fractional cents carry over.';
+   }
    const [pool,shareOnly]=rows[i].models;
-   guidance='Check '+months[i]+' next. B’s monthly payment would be '+money(pool.b)+' under pool first or '+money(shareOnly.b)+' under B’s share first. A different amount fits neither.';
+   guidance='Check '+months[i]+' next. B’s monthly payment would be '+money(pool.b)+' under pool first or '+money(shareOnly.b)+' under B’s share first.'+(roundingHint(i)||' A different amount fits neither.');
    const difference=k=>Math.abs(rows[k].models[0].b-rows[k].models[1].b);
    let widest=i;
    for(let k=i+1;k<rows.length;k++){
@@ -224,6 +235,7 @@ function draw(){
    if(widest!==i){
     const [a,b]=rows[widest].models;
     alternative=' '+months[widest]+' has a wider gap ('+money(difference(widest))+' vs '+money(difference(i))+'). Pool first pays B '+money(a.b)+' and B’s share first pays '+money(b.b)+'.';
+    alternative+=roundingHint(widest);
    }
   }
  }

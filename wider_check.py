@@ -13,6 +13,7 @@ with sync_playwright() as w:
   for k,v in zip(['share','cost','r0','r1','r2'],['40','99.99','100.01','0.99','100.01']):q.fill('#'+k,v)
   verdict=q.inner_text('#verdict')
   assert 'Check January next.' in verdict and 'March has a wider gap ($40.01 vs $0.01)' in verdict,verdict
+  assert 'Pool first also allows $40.' in verdict
   assert q.evaluate('document.documentElement.scrollWidth<=innerWidth')
   q.evaluate("window.dispatchEvent(new Event('beforeprint'))")
   assert 'March has a wider gap' in q.text_content('#sheet')

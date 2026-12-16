@@ -46,3 +46,5 @@ See evidence.md for a worked example where a later payment gives a wider gap. Th
 ## When is a sample payment considered entered?
 
 A payment equal in cents to the original example keeps its example label even if spaces, zeros or formatting change. To enter the same amount independently, empty the field first or use Clear example payments, then type the value. A different amount counts as entered. Source labels describe input history and do not verify a statement. Run python3 -B source_check.py with Chrome, Playwright and PyMuPDF for the screen and print checks.
+
+When asking for a missing statement, the app also checks for amounts outside the two displayed predictions that are still possible with separate monthly rounding. Run python3 -B hint_audit.py with Node.js available.
