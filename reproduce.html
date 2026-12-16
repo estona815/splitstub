@@ -12,16 +12,19 @@
 <label for="pick">Synthetic example</label> <select id="pick"><option>Ask for March</option><option>Ask for February</option><option>Ask about rounding first</option><option selected>Ask for both months</option></select>
 <section><div id="sample"></div>
 <table><thead><tr><th>B’s pay in cents</th><th>Jan</th><th>Feb</th><th>Mar</th></tr></thead><tbody id="rows"></tbody></table>
-<p id="why"></p><small>Pool first repays the bill before dividing revenue. Share first deducts it only from B. Carry means rounding the running total. Monthly means rounding each month separately.</small></section>
+<p id="why"></p>
+<label for="period">What if the artist knows the rounding policy?</label>
+<select id="period"><option value="both">Unknown</option><option value="0">Carry fractions forward</option><option value="1">Round each month</option></select>
+<p id="evidence" role="status"></p><small>Pool first repays the bill before dividing revenue. Share first deducts it only from B. Carry means rounding the running total. Monthly means rounding each month separately.</small></section>
 <section><h2>Can the same advice be reproduced?</h2>
 <button id="run">Run the synthetic grid</button>
 <div id="report" role="status">Ready. All calculations run here in your browser.</div>
-<table><thead><tr><th>Recommended action</th><th>Cases</th></tr></thead><tbody><tr><td>First differing month works</td><td id="same">—</td></tr><tr><td>Choose a later month</td><td id="later">—</td></tr><tr><td>Request two months together</td><td id="pair">—</td></tr><tr><td>Request all three together</td><td id="triple">—</td></tr><tr><td>Ask how payments are rounded</td><td id="unclear">—</td></tr></tbody></table></section>
+<table><thead><tr><th>Recommended action</th><th>Cases</th></tr></thead><tbody><tr><td>First differing month works</td><td id="same">—</td></tr><tr><td>Choose a later month</td><td id="later">—</td></tr><tr><td>Request two months together</td><td id="pair">—</td></tr><tr><td>Request all three together</td><td id="triple">—</td></tr><tr><td>No decisive set of statements</td><td id="unclear">—</td></tr></tbody></table></section>
 <details><summary>How to check the comparison</summary>
 <p>For each deal the reference model starts with an unpaid bill. It subtracts repayments month by month using integer hundredths of a cent, then rounds half up. The calculator computes entitlements directly from cumulative revenue. We compare both payment tables under both rounding periods.</p>
 <p>Shares (%) 1, 20, 33, 40, 50, 67, 99. Bills (¢) 1, 2, 3, 99, 100. Each month independently earns 1, 2, 3, 5, 99, 100 or 101¢. Try all seven patterns with at least one missing statement. Keep cases where both cumulative rules fit observed payments and disagree in a missing month.</p>
 <p>For each rule, discard rounding periods inconsistent with any known payment. Find the first missing month where the two rules have no possible payment in common. If no single month works, test every remaining subset in order of size. A set works only when no pair of possible payout histories agrees on all requested months. Keep the rounding convention fixed within each history. Compare the chosen months with the calculator. The grid deliberately stresses tiny payments. Counts do not estimate real usage or establish a contract.</p>
-<p>Runs an embedded copy of <a href="https://github.com/estona815/splitstub/blob/2b1e85714f561241c996cd071d7469e9f54ce2c4/index.html">the tested calculator engine</a>. No live artist data. OpenAI Codex assisted with implementation, examples and testing.</p></details>
+<p>Runs an embedded copy of <a href="https://github.com/estona815/splitstub/blob/39a3b59b48dbb0ec0e619909d35c559dec9cac5a/index.html">the tested calculator engine</a>. No live artist data. OpenAI Codex assisted with implementation, examples and testing.</p></details>
 <script id="engine">'use strict';
 // All amounts are cents. Carry fractional B entitlements across months.
 function simulate(share, cost, net) {
@@ -129,19 +132,34 @@ function example(){
  const t=[0,1].map(j=>reference(s,c,n,j));
  el('sample').textContent='B owns '+s+'%. Bill '+c+'¢. Revenue '+n.join(' / ')+'¢. January payment 0¢.';
  el('rows').innerHTML=t.flat().map((row,i)=>'<tr><td>'+['Pool · carry','Pool · monthly','Share · carry','Share · monthly'][i]+'</td>'+row.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('');
+ const period=el('period').value;
  const ids=independentGroup(t,[0,null,null]);
+ const known=period!=='both';
+ el('why').hidden=known;
+ el('evidence').hidden=!known;
+ if(known){
+  const [pool,share]=t.map(group=>group[Number(period)]);
+  const k=pool.findIndex((x,i)=>x!==share[i]);
+  Array.from(el('rows').rows).forEach((r,i)=>r.hidden=i%2!==Number(period));
+  el('evidence').textContent=k<0?
+   'Both rules pay '+pool.join(' / ')+'¢. Even all three statements together cannot identify who paid. Check the cost clause in the agreement.':
+   'Request '+['January','February','March'][k]+'. Pool first pays '+pool[k]+'¢ and share first pays '+share[k]+'¢. A different payment fits neither rule under this policy.';
+  if(k>=0)for(const row of el('rows').rows)if(!row.hidden)row.cells[k+1].className='active';
+  return;
+ }
  for(const row of el('rows').rows)for(const id of ids)row.cells[id+1].className='active';
  el('why').textContent=[
   'Ask for March. Either rule can pay zero in February, but only pool first pays one cent in March.',
   'Ask for February. Pool first pays $70 and share first pays $20. March pays $150 either way.',
-  'Ask how payments are rounded. Both rules allow three zero payments. Even the whole sequence may be inconclusive.',
+  'Both rules allow three zero payments. Switch below between carrying fractions forward and rounding each month to see when February helps.',
   'Ask for February and March together. Either month alone could pay zero under both rules. Pool first pays one cent in exactly one month. Share first pays zero in both.'
  ][el('pick').selectedIndex];
 }
-el('pick').onchange=example;example();
+el('period').onchange=example;
+el('pick').onchange=()=>{el('period').value='both';example()};example();
 el('run').onclick=async()=>{
  const report=el('report'),counts={same:0,later:0,pair:0,triple:0,unclear:0},v=[1,2,3,5,99,100,101];
- let cases=0,deals=0;
+ let cases=0,deals=0,tied=0;
  el('run').disabled=true;report.className='';
  for(const k in counts)el(k).textContent='—';
  try{
@@ -158,6 +176,7 @@ el('run').onclick=async()=>{
    const r=independent(t,p),q=nextStatement(rows,p);
    if(r.safe!==q.safe||r.first!==q.first||(r.first!==r.safe&&!r.overlap.includes(q.shared)))fail('Advice mismatch',p);
    const ids=independentGroup(t,p);
+   if(!ids.length && t[0][1].every((x,i)=>x===t[1][1][i] && (p[i]===null||x===p[i])))tied++;
    const actual=q.safe>=0?[q.safe]:(jointRequest(rows,p)?.ids||[]);
    if(ids.join()!==actual.join())fail('Statement combination mismatch',p);
    counts[['unclear',r.safe===r.first?'same':'later','pair','triple'][ids.length]]++;
@@ -166,7 +185,7 @@ el('run').onclick=async()=>{
  }}
  if(deals!==12005||cases!==28531)throw Error('Unexpected grid size');
  for(const k in counts)el(k).textContent=counts[k].toLocaleString('en-US');
- report.textContent='Matched across '+deals.toLocaleString('en-US')+' synthetic deals and '+cases.toLocaleString('en-US')+' incomplete statements.';
+ report.textContent='Matched across '+deals.toLocaleString('en-US')+' synthetic deals and '+cases.toLocaleString('en-US')+' incomplete statements. In '+tied.toLocaleString('en-US')+' of the '+counts.unclear.toLocaleString('en-US')+' unresolved cases, both rules fit the known payments and give identical monthly-rounded payouts for all three months.';
  }catch(e){report.className='bad';report.textContent='Stopped. '+e.message}
  finally{el('run').disabled=false}
 };
