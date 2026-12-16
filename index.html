@@ -119,6 +119,18 @@ function nextStatement(rows,paid){
   }
   return {first,safe:-1,shared};
 }
+// Test whole histories: each schedule keeps the same rounding convention.
+function jointRequest(rows,paid){
+ const possible=[0,1].map(j=>[
+   rows.map(r=>r.models[j].b),rows.map(r=>r.monthly[j])
+ ].filter(seq=>paid.every((x,i)=>x===null||x===seq[i])));
+ for(const ids of [[0,1],[0,2],[1,2],[0,1,2]]){
+  if(ids.some(i=>paid[i]!==null))continue;
+  const sets=possible.map(group=>[...new Set(group.map(seq=>ids.map(i=>seq[i]).join('/')))]);
+  if(!sets[0].some(key=>sets[1].includes(key)))return {ids,sets};
+ }
+ return null;
+}
 function extraPayments(rows,paid,k){
   const r=rows[k];
   return [0,1].filter(j=>rows.every((row,i)=>paid[i]===null||paid[i]===row.monthly[j]) &&
@@ -248,6 +260,17 @@ function draw(){
      'Check '+months[safe]+' next if the rounding period is unknown. Pool first pays B '+money(rows[safe].models[0].b)+' and B’s share first pays '+money(rows[safe].models[1].b)+' with cumulative rounding.'+roundingHint(safe);
     guidance=lead+' Both rules can pay '+money(shared)+' in '+months[early]+'.';
     alternative='Check '+months[i]+' next. B’s monthly payment would be '+money(pool.b)+' under pool first or '+money(shareOnly.b)+' under B’s share first.';
+   }
+   if(safe<0){
+    const group=jointRequest(rows,paid);
+    if(group){
+     const names=group.ids.map(i=>months[i]).join(' + ');
+     const amounts=set=>set.map(key=>'('+key.split('/').map(n=>money(Number(n))).join(', ')+')').join(' or ');
+     guidance='Request '+names+' together. No single missing month separates the rules. If rounding stays consistent across months, compare payments in that order. Pool first allows '+amounts(group.sets[0])+'. B’s share first allows '+amounts(group.sets[1])+'.';
+     detail='Why both statements matter';
+     if(group.ids.length===3)detail='Why three statements matter';
+     alternative='Both rules can pay '+money(shared)+' in '+months[early]+'. Compare the sequence, not its sum.';
+    }
    }
    const difference=k=>Math.abs(rows[k].models[0].b-rows[k].models[1].b);
    let widest=i;
