@@ -20,8 +20,9 @@ with sync_playwright() as w:
    Path('../hint-release.png').open('xb').write(q.locator('#verdict').screenshot())
   if '--capture' in sys.argv and width==1220:
    Path('gallery/05-wider.png').open('xb').write(q.screenshot(full_page=True))
-  for amount,expected in [('40.01','Matches pool first'),('40.00','Neither rule fits'),('0','Matches B’s share first')]:
+  for amount,expected in [('40.01','Matches pool first'),('40.00','Pool first fits if each month is rounded separately'),('39.99','Neither rule fits'),('0','Matches B’s share first')]:
    q.fill('#b2',amount)
+   if amount=='40.00':assert 'monthly rounding gives $40 instead of $40.01' in q.inner_text('#verdict')
    assert expected in q.inner_text('#verdict') and 'wider gap' not in q.inner_text('#verdict')
   q.fill('#b2','');assert q.inner_text('#verdict')==verdict
   q.select_option('#preset',label='March statement only')

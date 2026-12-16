@@ -105,6 +105,10 @@ function simulate(share, cost, net) {
     return {gross,models,monthly};
   });
 }
+function monthlyOnly(rows,paid) {
+  if(match(rows,paid).verdict!=='neither')return [];
+  return [0,1].filter(j=>rows.every((r,i)=>paid[i]===null || paid[i]===r.monthly[j]));
+}
 function roundingConflict(rows,paid,verdict) {
   if(verdict!=='pool' && verdict!=='share')return false;
   const alternate=verdict==='pool'?1:0;
@@ -183,6 +187,17 @@ function draw(){
  $('ledger').innerHTML=labels.map((label,j)=>'<table><caption>'+label+' · USD</caption><thead><tr><th>Month</th><th>Net</th><th>To A</th><th>To B</th><th>Cost left</th><th>B to date</th></tr></thead><tbody>'+rows.map((r,i)=>{const m=r.models[j];return '<tr><td>'+months[i]+'</td>'+[net[i],m.a,m.b,m.remaining,m.total].map(t=>'<td>'+money(t)+'</td>').join('')+'</tr>'}).join('')+'</tbody></table>').join('');
  if(bad>=5){$('verdict').textContent='Check the highlighted statement amount.';return}
  const {first,verdict}=match(rows,paid);
+ const monthlyFits=monthlyOnly(rows,paid);
+ if(monthlyFits.length){
+  const j=monthlyFits[0];
+  const k=first[j];
+  const h=document.createElement('h3'),p=document.createElement('p');
+  h.textContent='Monthly rounding can explain this payment';
+  const who=monthlyFits.length===2?'Both rules fit':labels[j]+' fits';
+  p.textContent=who+' if each month is rounded separately. Neither fits the cumulative tables. For '+labels[j]+' in '+months[k]+', monthly rounding gives '+money(paid[k])+' instead of '+money(rows[k].models[j].b)+'. Check whether fractional cents carry over.';
+  $('verdict').append(h,p);
+  return;
+ }
  if(roundingConflict(rows,paid,verdict)){
   const j=verdict==='pool'?0:1;
   const k=rows.findIndex((r,i)=>paid[i]!==null && paid[i]!==r.models[1-j].b);

@@ -42,3 +42,7 @@ Use the same 3,000 synthetic deals as verify.py. For each repayment rule, pay B 
 Under cumulative rounding alone, 5,692 of the 42,000 observations fit just the generating rule, 34,260 fit both, 1,550 fit neither and 498 fit only the opposite rule. All 498 generate a warning. These are overlapping scenarios on a fixed grid, not data from artists. This check covers monthly versus cumulative half-up rounding only. It cannot resolve fees, alternate tie rules or reporting delays.
 
 The Rounding trap example was selected after the comparison to show the failure with equal monthly receipts. The original gallery and tables still use cumulative rounding.
+
+## When neither cumulative schedule fits
+
+Run `python3 -B monthly_audit.py` with Node installed. Among the 1,550 monthly-rounded cases rejected by both cumulative tables, rounding each month separately explains 319 under pool first alone, 81 under share first alone and 1,150 under both. The app now shows the matching rules and the first differing payment for one of them. These counts include overlapping scenarios. 21,000 deliberately excessive payments stayed unmatched.
