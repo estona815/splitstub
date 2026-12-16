@@ -279,7 +279,22 @@ window.addEventListener('beforeprint',()=>{
  line('p','B receives '+share+'% of the split. A paid '+money(cost)+' in costs.');
  line('p','Payments to B — '+values.slice(3).map((v,i)=>months[i].slice(0,3)+' '+(v===null?'unknown':money(v)+(edited[i]?' (entered)':' (example)'))).join(' / '));
  if(!$('clear').hidden)line('p','Example payments remain fixed when the deal changes.');
- line('p',Array.from($('verdict').children,n=>n.textContent.trim()).join(' — '));
+ for(const item of $('verdict').children){
+  if(item.matches('aside')){
+   const [label,...rest]=Array.from(item.childNodes,n=>n.textContent.trim()).filter(Boolean);
+   line('p',label+': '+rest.join(' '));
+  }else line(item.matches('h3')?'h3':'p',item.textContent.trim());
+ }
+ const schedules=simulate(share,cost,values.slice(0,3));
+ const changes=[];
+ schedules.forEach((row,i)=>row.models.forEach((model,j)=>{
+  if(model.b!==row.monthly[j])changes.push(months[i]+' / '+labels[j]+': '+money(model.b)+' vs '+money(row.monthly[j]));
+ }));
+ if(changes.length){
+  line('h3','Where rounding changes B’s payment');
+  line('p','Cumulative (tables below) vs separately rounded months. Only differences are listed.');
+  changes.forEach(change=>line('p',change));
+ }
  for(const table of $('ledger').children)sheet.appendChild(table.cloneNode(true));
  line('p','Pool first repays A before the split. Under the other rule only B’s share covers the cost. Blank months are excluded from the comparison.');
  line('p','Cumulative entitlements rounded half up to cents. No taxes, fees or refunds. This simulation cannot establish contractual terms.');
