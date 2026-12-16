@@ -48,6 +48,6 @@ with sync_playwright() as w:
  p.fill('#share','40');p.fill('#cost','99.99')
  for i,x in enumerate(['100.01','0.99','100.01']):p.fill('#r'+str(i),x)
  p.fill('#b2','')
- print_check('wide','neither. — Wider gap later')
+ print_check('wide','neither. Wider gap later: March has a wider gap ($40.01 vs $0.01). Pool first pays B $40.01 and B’s share first pays $0.')
  assert not errors
  print('5 presets, restoration, clear, entry, invalid, PDF PASS')
