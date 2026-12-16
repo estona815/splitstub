@@ -28,7 +28,7 @@
 </section>
 <section id="ties">
 <h2>What changes if half cents round to even?</h2>
-<p>Compare possible payments with and without the ties-to-even option. Each row shows the possible values for each month, not every combination of values.</p>
+<p>If several single months work, the check tries the earliest one first. Compare possible payments with and without the ties-to-even option. Each row shows the possible values for each month, not every combination of values.</p>
 <label for="scenario">Test case</label>
 <select id="scenario"><option>Which month should I ask for?</option><option>Can both rules pay zero?</option></select>
 <p id="facts"></p>
@@ -281,7 +281,7 @@ el('scenario').onchange=compareExamples;compareExamples();
 el('testTies').onclick=async()=>{
  const btn=el('testTies'),out=el('comparison');
  btn.disabled=true;out.textContent='Comparing payment histories…';
- let deals=0,cases=0,changed=0,lost=0,moved=0,baseline=0;
+ let deals=0,cases=0,changed=0,lost=0,moved=0,baseline=0,swaps=0;
  try{
  for(const s of [0,1,33,50,99,100])for(const c of [0,1,100,300]){
   await new Promise(resolve=>setTimeout(resolve,0));
@@ -307,12 +307,16 @@ el('testTies').onclick=async()=>{
      if(!req.sets||best.join()!==req.ids.join()||b.some((g,i)=>[...new Set(project(g))].sort().join()!==req.sets[i].slice().sort().join()))throw Error('Request mismatch');
     }else if(!b.every(g=>project(g).includes(req.shared)))throw Error('Missing shared history');
     if(first.length&&!best.length)lost++;
-    else if(first.length&&first.join()!==best.join())moved++;
+    else if(first.length&&first.join()!==best.join()){
+     moved++;
+     // Check whether the replacement was already a valid one-month request.
+     if(first.length===1&&best.length===1&&a[0].every(u=>a[1].every(v=>u[best[0]]!==v[best[0]])))swaps++;
+    }
    }
   }
  }
  if(deals!==3000||cases!==24983)throw Error('Incomplete comparison');
- out.textContent='Checked '+cases.toLocaleString('en-US')+' partial records. Half up alone could separate both remaining rules in '+baseline.toLocaleString('en-US')+' cases. Of those, '+moved+' need a different request and '+lost+' no longer guarantee an answer when ties to even are allowed.';
+ out.textContent='Checked '+cases.toLocaleString('en-US')+' partial records. Half up alone could separate both remaining rules in '+baseline.toLocaleString('en-US')+' cases. Of those, '+moved+' need a different request and '+lost+' no longer guarantee an answer when ties to even are allowed. In '+swaps+' of the '+moved+' changes, a different single month worked under both assumptions. The original first choice worked only under half up.';
  }catch(err){out.textContent='Stopped. '+err.message}finally{btn.disabled=false}
 };
 </script></html>
