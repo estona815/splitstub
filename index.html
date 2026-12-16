@@ -105,6 +105,20 @@ function simulate(share, cost, net) {
     return {gross,models,monthly};
   });
 }
+// Called when both cumulative schedules are consistent with the known payments.
+function nextStatement(rows,paid){
+  const monthly=[0,1].map(j=>rows.every((row,i)=>paid[i]===null||paid[i]===row.monthly[j]));
+  const possible=(r,j)=>monthly[j]?[r.models[j].b,r.monthly[j]]:[r.models[j].b];
+  let first=-1,shared=null;
+  for(let k=0;k<rows.length;k++){
+    const r=rows[k];
+    if(paid[k]!==null||r.models[0].b===r.models[1].b)continue;
+    const overlap=possible(r,0).find(x=>possible(r,1).includes(x));
+    if(first<0){first=k;shared=overlap}
+    if(overlap===undefined)return {first,safe:k,shared};
+  }
+  return {first,safe:-1,shared};
+}
 function extraPayments(rows,paid,k){
   const r=rows[k];
   return [0,1].filter(j=>rows.every((row,i)=>paid[i]===null||paid[i]===row.monthly[j]) &&
@@ -214,9 +228,10 @@ function draw(){
  }
  const title={empty:'No entries yet',both:'Both rules fit',pool:'Matches pool first',share:'Matches B’s share first',neither:'Neither rule fits'}[verdict];
  const reason=first.map((i,j)=>i===-1?'':labels[j]+' differs in '+months[i]+': expected '+money(rows[i].models[j].b)+', got '+money(paid[i])+'.').filter(Boolean).join(' ');
- let guidance=reason,alternative='';
+ let guidance=reason,alternative='',detail='Wider gap later';
  if(verdict==='both'||verdict==='empty'){
-  const i=rows.findIndex((row,k)=>paid[k]===null && row.models[0].b!==row.models[1].b);
+  const {first:early,safe,shared}=nextStatement(rows,paid);
+  const i=early;
   if(i<0)guidance='Both schedules pay the same amounts all three months. Check the agreement for who covers costs.';
   else {
    function roundingHint(k){
@@ -227,19 +242,26 @@ function draw(){
    }
    const [pool,shareOnly]=rows[i].models;
    guidance='Check '+months[i]+' next. B’s monthly payment would be '+money(pool.b)+' under pool first or '+money(shareOnly.b)+' under B’s share first.'+(roundingHint(i)||' A different amount fits neither.');
+   if(safe!==early){
+    detail='Only if fractions carry over';
+    const lead=safe<0?'Check the rounding period first. No single missing month reliably separates the rules.':
+     'Check '+months[safe]+' next if the rounding period is unknown. Pool first pays B '+money(rows[safe].models[0].b)+' and B’s share first pays '+money(rows[safe].models[1].b)+' with cumulative rounding.'+roundingHint(safe);
+    guidance=lead+' Both rules can pay '+money(shared)+' in '+months[early]+'.';
+    alternative='Check '+months[i]+' next. B’s monthly payment would be '+money(pool.b)+' under pool first or '+money(shareOnly.b)+' under B’s share first.';
+   }
    const difference=k=>Math.abs(rows[k].models[0].b-rows[k].models[1].b);
    let widest=i;
    for(let k=i+1;k<rows.length;k++){
     if(paid[k]===null && difference(k)>difference(widest))widest=k;
    }
-   if(widest!==i){
+   if(widest!==i && safe===early){
     const [a,b]=rows[widest].models;
     alternative=' '+months[widest]+' has a wider gap ('+money(difference(widest))+' vs '+money(difference(i))+'). Pool first pays B '+money(a.b)+' and B’s share first pays '+money(b.b)+'.';
     alternative+=roundingHint(widest);
    }
   }
  }
- $('verdict').innerHTML='<h3>'+title+'</h3><p>'+guidance+'</p>'+(alternative?'<aside class="later"><b>Wider gap later</b><br>'+alternative+'</aside>':'');
+ $('verdict').innerHTML='<h3>'+title+'</h3><p>'+guidance+'</p>'+(alternative?'<aside class="later"><b>'+detail+'</b><br>'+alternative+'</aside>':'');
 }
 $('clear').onclick=()=>{
  fields.slice(5).forEach((f,i)=>{if(!edited[i]){f.value='';exampleCents[i]=null}});
